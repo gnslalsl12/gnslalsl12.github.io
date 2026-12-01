@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17231f">
+<title>나고야 · 다카야마 여행 플래너</title>
+<style>
+:root{
+ --bg:#f4f5f1;--paper:#fff;--ink:#202923;--muted:#758078;--line:#e5e9e3;
+ --green:#29483c;--green2:#e8f0eb;--red:#b63c35;--redbg:#fff0ee;
+ --amber:#9a671b;--amberbg:#fff5df;--blue:#315f83;--bluebg:#edf5fb;
+ --shadow:0 8px 28px rgba(25,45,34,.07);--radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR","Apple SD Gothic Neo",sans-serif;line-height:1.55}
+button,a{font:inherit}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer}
+.app{max-width:680px;margin:0 auto;min-height:100vh;padding-bottom:92px}
+.hero{background:linear-gradient(145deg,#17231f,#29483c);color:#fff;padding:28px 20px 24px;border-radius:0 0 28px 28px}
+.eyebrow{font-size:11px;letter-spacing:.16em;opacity:.72;font-weight:800}
+.hero h1{font-size:25px;line-height:1.25;margin:9px 0 8px;letter-spacing:-.04em}
+.hero p{margin:0;color:#d7e2da;font-size:13px}
+.hero-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.pill{font-size:11px;padding:6px 10px;border-radius:99px;background:rgba(255,255,255,.13);color:#f4f8f4}
+.content{padding:18px 15px}
+.section{display:none}.section.active{display:block}
+.section-head{display:flex;justify-content:space-between;align-items:end;margin:5px 2px 14px}
+.section-head h2{font-size:20px;letter-spacing:-.04em;margin:0}
+.section-head small{color:var(--muted);font-size:11px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:15px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card h3{font-size:15px;margin:0 0 8px;letter-spacing:-.02em}
+.muted{color:var(--muted);font-size:12px}
+.day-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 12px;scrollbar-width:none}
+.day-tabs::-webkit-scrollbar{display:none}
+.day-tab{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 12px;min-width:65px;color:var(--muted);font-size:12px;font-weight:750}
+.day-tab.active{background:var(--green);border-color:var(--green);color:#fff}
+.day-panel{display:none}.day-panel.active{display:block}
+.day-title{display:flex;align-items:center;gap:10px;margin:4px 2px 13px}
+.day-date{font-size:25px;font-weight:850;letter-spacing:-.05em}
+.day-title .weekday{font-size:12px;color:var(--muted)}
+.route-legend{display:flex;gap:12px;flex-wrap:wrap;padding:11px 12px;background:#fff;border:1px solid var(--line);border-radius:13px;margin-bottom:14px}
+.legend{display:flex;align-items:center;gap:6px;font-size:10px;color:#5f6b63}
+.sample{width:23px;height:0;border-top:3px solid var(--green)}
+.sample.dash{border-top:2px dashed var(--amber)}
+.sample.red{border-top:3px solid var(--red)}
+.sample.walk{border-top:1px solid #9aa39c}
+.timeline{position:relative;margin-left:6px;padding-left:22px}
+.timeline:before{content:"";position:absolute;left:5px;top:5px;bottom:8px;width:2px;background:#dce3dc}
+.event{position:relative;padding:0 0 17px}
+.event:before{content:"";position:absolute;left:-22px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--green);border:3px solid var(--bg);z-index:1}
+.event.alert:before{background:var(--red)}
+.event .time{font-size:12px;font-weight:850;color:var(--green);font-variant-numeric:tabular-nums}
+.event .event-title{font-size:14px;font-weight:800;margin:2px 0}
+.event .desc{font-size:12px;color:#667169}
+.route{display:flex;align-items:center;gap:8px;margin-top:7px;padding:8px 10px;border-radius:10px;background:#f7f9f6;font-size:11px;font-weight:750}
+.route .arrow{flex:1;min-width:28px;border-top:3px solid var(--green);position:relative}
+.route .arrow:after{content:"";position:absolute;right:-1px;top:-5px;border-left:7px solid var(--green);border-top:4px solid transparent;border-bottom:4px solid transparent}
+.route.dashed .arrow{border-top:2px dashed var(--amber)}
+.route.dashed .arrow:after{border-left-color:var(--amber)}
+.route.redroute{background:var(--redbg);color:var(--red)}
+.route.redroute .arrow{border-color:var(--red)}
+.route.redroute .arrow:after{border-left-color:var(--red)}
+.route.walk .arrow{border-top:1px solid #9aa39c}
+.route.walk .arrow:after{border-left-color:#9aa39c}
+.status{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;border-radius:7px;padding:4px 7px;margin-top:5px}
+.done{color:#24543e;background:#e6f2e9}.onsite{color:#8a5a12;background:#fff1d5}.wait{color:#a22f2a;background:#ffe7e4}.info{color:#315f83;background:#e8f2fa}
+.notice{border-radius:13px;padding:12px 13px;margin:8px 0 14px;background:var(--amberbg);border:1px solid #f0dfb9}
+.notice.red{background:var(--redbg);border-color:#f3d1cd}
+.notice strong{font-size:12px;display:block;margin-bottom:4px}
+.notice p{font-size:11px;color:#665b49;margin:0}
+.notice.red p{color:#784b48}
+.notice ul{margin:5px 0 0;padding-left:17px;font-size:11px;color:#665b49}
+.inline-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.linkbtn{display:inline-flex;align-items:center;gap:5px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;font-size:11px;font-weight:750;background:#fff}
+.linkbtn:active,.nav button:active{transform:scale(.98)}
+.tag{display:inline-block;font-size:10px;padding:3px 7px;border-radius:6px;background:#f0f2ef;color:#58635b;margin:2px 3px 2px 0}
+.list-group{margin:18px 0 8px}
+.list-group h3{font-size:14px;margin:0 0 9px}
+.place{display:flex;gap:11px;padding:12px 0;border-top:1px solid var(--line)}
+.place:first-of-type{border-top:0}
+.place-icon{width:36px;height:36px;flex:none;border-radius:11px;background:var(--green2);display:grid;place-items:center;font-size:18px}
+.place-main{min-width:0;flex:1}
+.place-name{font-size:13px;font-weight:850}
+.place-desc{font-size:11px;color:var(--muted);margin-top:2px}
+.place-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.place-actions a{font-size:10px;font-weight:750;color:var(--blue);background:var(--bluebg);padding:5px 8px;border-radius:7px}
+.small-note{font-size:10px;color:var(--muted);margin-top:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.mini{background:#f8faf7;border:1px solid var(--line);border-radius:13px;padding:11px}
+.mini b{display:block;font-size:12px}
+.mini span{font-size:10px;color:var(--muted)}
+.info-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px}
+.info-row:last-child{border:0}
+.info-row b{font-weight:800}
+.nav{position:fixed;z-index:10;bottom:0;left:50%;transform:translateX(-50%);width:min(680px,100%);display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:8px 7px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.nav button{border:0;background:transparent;color:#879189;border-radius:10px;padding:6px 1px;font-size:9px;font-weight:750;display:flex;flex-direction:column;align-items:center;gap:3px}
+.nav button .ico{font-size:18px;line-height:1.2}
+.nav button.active{color:var(--green);background:var(--green2)}
+.callout{font-size:11px;color:#5f6b63;background:#f7f9f6;border-radius:11px;padding:10px 11px;margin-top:8px}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{font-size:12px;font-weight:800;cursor:pointer}
+details p{font-size:11px;color:var(--muted);margin:7px 0 0}
+.footer{text-align:center;color:#98a19a;font-size:10px;padding:18px 0 4px}
+@media(min-width:600px){.content{padding:22px}.hero{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="hero">
+ <div class="eyebrow">TRAVEL PLAN · JAPAN 2026</div>
+ <h1>나고야 · 다카야마<br>겨울 여행</h1>
+ <p>2026.12.12 SAT — 12.16 WED · 2인 여행</p>
+ <div class="hero-meta"><span class="pill">✈ 인천 ↔ 주부 국제공항</span><span class="pill">🏔 다카야마 · 시라카와고</span><span class="pill">♨ 모즈모 료칸</span></div>
+</header>
+<main class="content">
+<section id="schedule" class="section active">
+ <div class="section-head"><h2>여행 일정</h2><small>날짜를 선택해 상세 일정 확인</small></div>
+ <div class="day-tabs" role="tablist">
+  <button class="day-tab active" data-day="d12">12일<br>토</button><button class="day-tab" data-day="d13">13일<br>일</button><button class="day-tab" data-day="d14">14일<br>월</button><button class="day-tab" data-day="d15">15일<br>화</button><button class="day-tab" data-day="d16">16일<br>수</button>
+ </div>
+ <div class="route-legend"><span class="legend"><i class="sample"></i>예약 완료</span><span class="legend"><i class="sample dash"></i>현장 구매·확인</span><span class="legend"><i class="sample red"></i>조기 대기 필수</span><span class="legend"><i class="sample walk"></i>도보</span></div>
+
+ <article class="day-panel active" id="d12">
+  <div class="day-title"><div class="day-date">12.12</div><div><b>인천 → 나고야 → 다카야마</b><div class="weekday">토요일 · 여행 1일차</div></div></div>
+  <div class="notice"><strong>⚠ 오늘의 Notice</strong><p>입국심사·수하물 수령 시간이 길어지면 11:00 뮤스카이 및 12:48 특급열차 연결이 빠듯해질 수 있다. 도착 후 지체하지 말고 열차 승차 위치부터 확인한다.</p></div>
+  <div class="timeline">
+   <div class="event"><div class="time">08:00 → 09:55</div><div class="event-title">인천국제공항 T2 → 주부 국제공항 T1</div><div class="desc">항공편 예약 완료 · 비행시간 약 1시간 55분</div><span class="status done">✓ 항공권 예약 완료</span></div>
+   <div class="event"><div class="time">09:55~11:00</div><div class="event-title">입국심사 및 수하물 수령</div><div class="desc">주부공항 T1 도착. 입국 절차 후 메이테츠 역으로 이동.</div></div>
+   <div class="event"><div class="time">11:00~11:40 (예정)</div><div class="event-title">주부공항 → 나고야역</div><div class="desc">메이테츠 μ-SKY · 현장 구매 예정. 지정석 특급권 포함 구매 여부 확인.</div><div class="route dashed"><span>주부공항</span><i class="arrow"></i><span>나고야역</span></div><span class="status onsite">현장 구매 · 출발 시각 재확인</span></div>
+   <div class="event"><div class="time">11:40~12:48</div><div class="event-title">나고야역 환승 및 점심·간단한 간식</div><div class="desc">역 내에서 간단히 해결하고 다카야마행 승강장으로 이동. 장시간 환승 여유 확보.</div></div>
+   <div class="event"><div class="time">12:48 → 15:12</div><div class="event-title">나고야역 → 다카야마역</div><div class="desc">예약 완료 열차 · 약 2시간 24분</div><div class="route"><span>나고야</span><i class="arrow"></i><span>다카야마</span></div><span class="status done">✓ 열차 예약 완료</span></div>
+   <div class="event"><div class="time">15:12~15:30</div><div class="event-title">다카야마역 → 호텔 아마넥</div><div class="desc">도보 약 15분 기준. 체크인 및 짐 정리.</div><div class="route walk"><span>다카야마역</span><i class="arrow"></i><span>호텔</span></div></div>
+   <div class="event"><div class="time">15:30~저녁</div><div class="event-title">산마치스지 · 옛 거리 산책</div><div class="desc">전통 목조 건물, 상점, 사케 양조장, 사진 촬영. 점포별 폐점 시간이 다르므로 먼저 상점가를 둘러본다.</div><div class="inline-links"><a class="linkbtn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Sanmachi+Suji+Takayama">⌖ 산마치스지 지도</a><a class="linkbtn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Takayama+Old+Town">⌖ 옛 거리 지도</a></div></div>
+   <div class="event"><div class="time">저녁</div><div class="event-title">저녁 식사 · 히다규 야키니쿠 또는 호바미소</div><div class="desc">추천 후보는 맛집 메뉴에서 확인. 주말 저녁은 대기 가능성이 있어 영업·예약 확인 권장.</div></div>
+  </div>
+ </article>
+
+ <article class="day-panel" id="d13">
+  <div class="day-title"><div class="day-date">12.13</div><div><b>다카야마 → 시라카와고 → 다카야마</b><div class="weekday">일요일 · 여행 2일차</div></div></div>
+  <div class="notice red"><strong>🚨 최우선 Notice · 버스 대기</strong><p>노히 버스센터에서 구매한 왕복 승차권은 보유 중이나, 비지정석의 실제 탑승 보장·만석 시 후속편 이용 조건은 티켓 약관 확인이 필요하다. 희망편 08:50보다 충분히 일찍 버스센터 4번 승강장에 도착해 줄을 선다. 08:00 도착은 사용자가 계획한 대기 목표이며, 혼잡도에 따라 더 일찍 도착하는 편이 안전하다.</p></div>
+  <div class="timeline">
+   <div class="event alert"><div class="time">08:00까지 (권장 대기 목표)</div><div class="event-title">다카야마 노히 버스센터 4번 승강장 대기</div><div class="desc">예약된 좌석이 아닌 비지정석 왕복 승차권. 직원에게 08:50편 탑승 줄과 만석 시 처리 방법을 재확인.</div><div class="route redroute"><span>다카야마</span><i class="arrow"></i><span>시라카와고</span></div><span class="status wait">! 조기 대기 필요</span></div>
+   <div class="event"><div class="time">08:50 → 09:40 (희망편)</div><div class="event-title">다카야마 → 시라카와고</div><div class="desc">노히 버스 · 왕복권 보유, 비지정석. 08:50편 탑승을 우선 시도. 10:50편은 대안으로 기록.</div><span class="status onsite">왕복권 보유 · 비지정석</span></div>
+   <div class="event"><div class="time">09:40~12:30 (약 3시간)</div><div class="event-title">시라카와고 관광 · 전망대 먼저</div><div class="desc">도착 후 전망대부터 이동해 마을 전경 촬영. 이후 갓쇼즈쿠리 마을, 와다케, 데아이바시, 상점가 순으로 관람.</div><div class="inline-links"><a class="linkbtn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Shirakawago+Ogimachi+Castle+Observation+Deck">⌖ 전망대</a><a class="linkbtn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Wada+House+Shirakawago">⌖ 와다케</a><a class="linkbtn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Deai+Bashi+Shirakawago">⌖ 데아이바시</a></div></div>
+   <div class="event"><div class="time">11:15~12:10 (추천)</div><div class="event-title">점심 · 이로리 등 현지 식당</div><div class="desc">히다규 호바미소, 소바, 갓쇼 두부 정식 후보. 일요일 점심 혼잡과 조기 마감 가능성에 유의.</div></div>
+   <div class="event alert"><div class="time">12:30까지</div><div class="event-title">시라카와고 버스터미널 복귀 및 대기</div><div class="desc">13:15편 탑승 줄 확인. 마을 내에서 터미널까지 이동 시간을 남겨둔다.</div><div class="route redroute"><span>시라카와고</span><i class="arrow"></i><span>다카야마</span></div><span class="status wait">! 조기 대기 필요</span></div>
+   <div class="event"><div class="time">13:15 → 14:05 (희망편)</div><div class="event-title">시라카와고 → 다카야마</div><div class="desc">왕복권 사용 · 비지정석. 15:15편은 대안으로 기록하되, 그 경우 다카야마 일정 축소 필요.</div><span class="status onsite">왕복권 보유 · 비지정석</span></div>
+   <div class="event"><div class="time">14:05~저녁</div><div class="event-title">다카야마 자유 일정</div><div class="desc">히다규 스시, 미타라시 당고, 고헤이모치, 푸딩 등 간식. 전날 못 본 상점·양조장 방문 및 저녁 식사.</div></div>
+  </div>
+  <div class="callout">전망대 셔틀 운행·도보 접근 가능 여부는 계절과 도로 상황에 따라 달라질 수 있다. 눈길에서는 도보 이동을 무리하지 말고 현장 안내를 따른다.</div>
+ </article>
+
+ <article class="day-panel" id="d14">
+  <div class="day-title"><div class="day-date">12.14</div><div><b>다카야마 → 히라우 온천마을</b><div class="weekday">월요일 · 여행 3일차</div></div></div>
+  <div class="notice"><strong>📌 오늘의 Notice</strong><p>아침시장을 먼저 다녀온 뒤 11:00 체크아웃. 다카야마 → 히라우 버스는 예약 상태가 제공되지 않았으므로 현장 구매·좌석 상황을 확인한다. 모즈모 도착 후 다음 날 히라우 출발 버스 시간표를 반드시 확인한다.</p></div>
+  <div class="timeline">
+   <div class="event"><div class="time">07:40~08:00</div><div class="event-title">호텔 출발 → 미야가와 아침시장</div><div class="desc">도보 약 15분.</div><div class="route walk"><span>호텔 아마넥</span><i class="arrow"></i><span>미야가와 시장</span></div></div>
+   <div class="event"><div class="time">08:00~10:00</div><div class="event-title">미야가와 아침시장 구경</div><div class="desc">당고·지역 간식, 농산물, 된장·절임류, 사루보보·목공예 기념품. 강변 산책 및 사진.</div><div class="inline-links"><a class="linkbtn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Miyagawa+Morning+Market+Takayama">⌖ 시장 위치</a></div></div>
+   <div class="event"><div class="time">10:00~10:15</div><div class="event-title">숙소 복귀</div><div class="desc">도보 약 15분.</div></div>
+   <div class="event"><div class="time">10:15~11:00</div><div class="event-title">짐 정리 및 체크아웃</div><div class="desc">호텔 아마넥 체크아웃 11:00.</div></div>
+   <div class="event"><div class="time">11:00~13:00</div><div class="event-title">점심 및 다카야마역 이동</div><div class="desc">13:00까지 다카야마역 도착 목표. 버스 승강장·표 구매 위치 확인.</div></div>
+   <div class="event"><div class="time">13:40 → 14:35 (예정)</div><div class="event-title">다카야마 → 히라우 온천 버스정류장</div><div class="desc">노히 버스 · 예약 여부 미확인. 현장 구매가 필요할 수 있으므로 출발 전 매표소에서 확인.</div><div class="route dashed"><span>다카야마</span><i class="arrow"></i><span>히라우</span></div><span class="status onsite">현장 구매·좌석 확인</span></div>
+   <div class="event"><div class="time">15:00</div><div class="event-title">모즈모 료칸 도착</div><div class="desc">체크인, 온천 및 료칸 휴식. 저녁 식사·석식 시간 확인.</div></div>
+   <div class="event alert"><div class="time">도착 직후 반드시</div><div class="event-title">12월 15일 히라우 → 다카야마 버스 시간표 확인</div><div class="desc">07:00 체크아웃 계획과 09:36 다카야마 출발 열차를 연결해야 한다. 실제 버스 첫차·소요시간·예약 필요 여부를 료칸 직원에게 확인하고 가능한 편을 확정한다.</div><span class="status wait">! 필수 확인</span></div>
+  </div>
+ </article>
+
+ <article class="day-panel" id="d15">
+  <div class="day-title"><div class="day-date">12.15</div><div><b>히라우 → 다카야마 → 나고야</b><div class="weekday">화요일 · 여행 4일차</div></div></div>
+  <div class="notice red"><strong>🚨 오늘의 핵심 Notice</strong><p>모즈모에서 확인한 버스 시간에 맞춰 출발한다. 09:36 다카야마 출발 열차는 예약 완료이므로 최소 15~20분 전 역 도착을 목표로 한다. 버스 지연 시 열차를 놓칠 수 있으므로 가능한 한 이른 버스를 선택한다.</p></div>
+  <div class="timeline">
+   <div class="event"><div class="time">07:00 (계획)</div><div class="event-title">모즈모 체크아웃</div><div class="desc">버스 출발 시각에 따라 조정. 전날 확인한 시간표 우선.</div></div>
+   <div class="event alert"><div class="time">07:00~08:30 (계획 범위)</div><div class="event-title">히라우 온천 → 다카야마역</div><div class="desc">사용자 계획상 07:30 출발 → 08:30 도착을 후보로 둠. 실제 시간표 확인 전 확정 아님.</div><div class="route dashed"><span>히라우</span><i class="arrow"></i><span>다카야마역</span></div><span class="status onsite">전날 시간표 확인 필수</span></div>
+   <div class="event"><div class="time">08:30~09:36</div><div class="event-title">다카야마역 대기 및 승차 준비</div><div class="desc">열차 승강장 확인, 화장실·간단한 간식 구매.</div></div>
+   <div class="event"><div class="time">09:36 → 12:04</div><div class="event-title">다카야마역 → 나고야역</div><div class="desc">예약 완료 열차 · 약 2시간 28분</div><div class="route"><span>다카야마</span><i class="arrow"></i><span>나고야</span></div><span class="status done">✓ 열차 예약 완료</span></div>
+   <div class="event"><div class="time">12:04~12:40</div><div class="event-title">나고야역 → 베셀 인 사카에 에키마에</div><div class="desc">지하철 또는 택시로 이동. 짐 보관 가능 여부 확인.</div><div class="route dashed"><span>나고야역</span><i class="arrow"></i><span>사카에 숙소</span></div><span class="status onsite">현지 교통 이용</span></div>
+   <div class="event"><div class="time">12:40~13:40</div><div class="event-title">점심 · 히츠마부시 또는 키시멘</div><div class="desc">사카에·나고야역 동선에 맞춰 선택.</div></div>
+   <div class="event"><div class="time">13:40~17:00</div><div class="event-title">치이카와 굿즈 및 일본 감성 쇼핑</div><div class="desc">나고야 PARCO(치이카와 관련 매장), LOFT, 미츠코시·마츠자카야. 매장별 운영·입장 방식 확인.</div><div class="inline-links"><a class="linkbtn" target="_blank" href="https://nagoya.parco.jp/">PARCO 공식</a><a class="linkbtn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Nagoya+PARCO">⌖ PARCO</a><a class="linkbtn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Loft+Sakae+Nagoya">⌖ LOFT</a></div></div>
+   <div class="event"><div class="time">17:00~18:00</div><div class="event-title">오아시스 21 · 미라이 타워 주변</div><div class="desc">야경과 사진 촬영. 쇼핑 시간이 부족하면 이 구간을 줄인다.</div><div class="inline-links"><a class="linkbtn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Oasis+21+Nagoya">⌖ 오아시스 21</a><a class="linkbtn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Chubu+Electric+Power+MIRAI+TOWER">⌖ 미라이 타워</a></div></div>
+   <div class="event"><div class="time">18:00~저녁</div><div class="event-title">저녁 · 테바사키 이자카야</div><div class="desc">세계의 야마짱 또는 후라이보 등 나고야 명물 닭날개. 술을 마실 경우 대중교통·도보 이동.</div></div>
+  </div>
+ </article>
+
+ <article class="day-panel" id="d16">
+  <div class="day-title"><div class="day-date">12.16</div><div><b>나고야 → 인천</b><div class="weekday">수요일 · 여행 5일차</div></div></div>
+  <div class="notice red"><strong>🚨 귀국일 Notice</strong><p>06:45 호텔 출발 목표. 사카에 → 가나야마 → 주부공항 환승 열차의 실제 첫차·연결편을 전날 확인한다. 08:00 공항 도착 목표이며, 이 시간표는 확정 열차편이 아니라 계획용이다.</p></div>
+  <div class="timeline">
+   <div class="event"><div class="time">06:30~06:45</div><div class="event-title">기상 · 체크아웃</div><div class="desc">여권, 항공권, 면세품, 수하물 확인.</div></div>
+   <div class="event alert"><div class="time">06:45</div><div class="event-title">베셀 인 사카에 에키마에 출발</div><div class="desc">사카에역 → 가나야마역 → 메이테츠 공항선 환승 계획. 열차 시간표에 따라 이동 경로를 확정.</div><div class="route dashed"><span>사카에</span><i class="arrow"></i><span>가나야마</span><i class="arrow"></i><span>주부공항</span></div><span class="status onsite">당일 열차 시각 전날 확인</span></div>
+   <div class="event"><div class="time">08:00 목표</div><div class="event-title">주부 국제공항 T1 도착</div><div class="desc">항공사 체크인 카운터 및 수하물 위탁. 국제선 출국 절차.</div></div>
+   <div class="event"><div class="time">10:40 → 12:45</div><div class="event-title">주부 국제공항 T1 → 인천국제공항 T2</div><div class="desc">귀국 항공편 예약 완료.</div><div class="route"><span>주부 T1</span><i class="arrow"></i><span>인천 T2</span></div><span class="status done">✓ 항공권 예약 완료</span></div>
+  </div>
+ </article>
+</section>
+
+<section id="food" class="section">
+ <div class="section-head"><h2>맛집 리스트</h2><small>매장명 선택 → Google Maps</small></div>
+ <div class="notice"><strong>참고</strong><p>아래는 방문 후보 목록이다. 실시간 영업 여부·휴무·평점·예약 가능 여부를 보증하지 않는다. 특히 겨울철과 일요일은 방문 당일 영업시간을 지도·공식 사이트에서 확인한다.</p></div>
+ <div class="list-group"><h3>🥩 다카야마 · 히다규 / 호바미소</h3>
+  <div class="place"><div class="place-icon">🥩</div><div class="place-main"><div class="place-name">아지쿠라 텐고쿠 (味蔵天国)</div><div class="place-desc">히다규 야키니쿠 · 역 주변. 구이 메뉴 우선 후보.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Ajikura+Tengoku+Takayama">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🥩</div><div class="place-main"><div class="place-name">마루아키 (丸明) 다카야마점</div><div class="place-desc">정육점 계열 히다규 전문점 · 야키니쿠·스테이크 계열 메뉴 확인.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Maruaki+Takayama">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🍲</div><div class="place-main"><div class="place-name">스즈야 (寿々や)</div><div class="place-desc">호바미소, 히다규 등 향토요리 후보.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Suzuya+Takayama+Hoba+Miso">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🍲</div><div class="place-main"><div class="place-name">쿄야 (京や)</div><div class="place-desc">히다 향토요리·호바미소 후보.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Kyoya+Takayama+Restaurant">Google Maps ↗</a></div></div></div>
+ </div>
+ <div class="list-group"><h3>🍣 다카야마 · 스시 / 간식</h3>
+  <div class="place"><div class="place-icon">🍣</div><div class="place-main"><div class="place-name">히다 콧테우시 (飛騨こって牛)</div><div class="place-desc">히다규 니기리 · 산마치스지 관광 중 간식처럼 즐기기.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Hida+Kotte+Ushi+Takayama">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🍡</div><div class="place-main"><div class="place-name">진야 당고 (陣屋だんご)</div><div class="place-desc">현지식 간장 구이 당고. 달콤한 소스형 당고와 다른 맛.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Jinya+Dango+Takayama">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🍮</div><div class="place-main"><div class="place-name">다카야마 푸딩정 (高山プリン亭)</div><div class="place-desc">푸딩·디저트. 영업시간 및 품절 여부 확인.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Takayama+Pudding+Tei">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🍘</div><div class="place-main"><div class="place-name">그 외 길거리 간식</div><div class="place-desc">고헤이모치, 히다규 꼬치, 히다규 고로케, 사케 아이스크림, 히다 우유.</div></div></div>
+ </div>
+ <div class="list-group"><h3>🏡 시라카와고 · 점심 후보</h3>
+  <div class="place"><div class="place-icon">🍚</div><div class="place-main"><div class="place-name">이로리 (いろり)</div><div class="place-desc">갓쇼즈쿠리 건물에서 향토 정식·두부·소바 등. 터미널 접근성 고려 우선 후보.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Irori+Shirakawago">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🍲</div><div class="place-main"><div class="place-name">하쿠수이엔 (白水園)</div><div class="place-desc">향토요리·정식 후보. 영업일과 점심 마감 확인.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Hakusuien+Shirakawago">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🥢</div><div class="place-main"><div class="place-name">소바 와키모토 (蕎麦 脇本)</div><div class="place-desc">소바 후보. 영업 여부 확인 후 선택.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Soba+Wakimoto+Shirakawago">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🍮</div><div class="place-main"><div class="place-name">시라카와고 푸딩의 집</div><div class="place-desc">푸딩·디저트 후보. 재고 및 영업시간 확인.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Shirakawago+Purin+no+Ie">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🍢</div><div class="place-main"><div class="place-name">시라카와고 길거리 간식</div><div class="place-desc">고헤이모치, 히다규 꼬치, 지역 소프트아이스크림.</div></div></div>
+ </div>
+ <div class="list-group"><h3>🍱 나고야 · 대표 음식</h3>
+  <div class="place"><div class="place-icon">🐟</div><div class="place-main"><div class="place-name">아츠타 호라이켄 마츠자카야점</div><div class="place-desc">히츠마부시 · 사카에 백화점 쇼핑과 연결하기 좋음. 대기 고려.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Atsuta+Horaiken+Matsuzakaya+Nagoya">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🐟</div><div class="place-main"><div class="place-name">히츠마부시 빈초 LACHIC점</div><div class="place-desc">히츠마부시 · 사카에 쇼핑 동선에 적합.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Hitsumabushi+Bincho+Lachic+Nagoya">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🐟</div><div class="place-main"><div class="place-name">히츠마부시 하나오카</div><div class="place-desc">사카에 지역 장어 전문점 후보. 영업·대기 확인.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Hitsumabushi+Hanaoka+Nagoya">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🍗</div><div class="place-main"><div class="place-name">세계의 야마짱 (世界の山ちゃん)</div><div class="place-desc">테바사키 · 후추 향 강한 닭날개와 이자카야 메뉴.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Sekai+no+Yamachan+Sakae+Nagoya">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🍗</div><div class="place-main"><div class="place-name">후라이보 (風来坊)</div><div class="place-desc">테바사키 · 나고야식 닭날개 후보.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Furaibo+Sakae+Nagoya">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🍜</div><div class="place-main"><div class="place-name">키시멘 요시다 (きしめん よしだ)</div><div class="place-desc">납작한 면의 키시멘 · 나고야역 주변 지점 검색.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Kishimen+Yoshida+Nagoya">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🍖</div><div class="place-main"><div class="place-name">야바톤 (矢場とん)</div><div class="place-desc">미소카츠 · 된장 소스 돈카츠.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Yabaton+Yabacho+Honten+Nagoya">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🌶️</div><div class="place-main"><div class="place-name">미센 (味仙)</div><div class="place-desc">타이완 라멘 · 매운맛과 마늘 풍미.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Misen+Taiwan+Ramen+Nagoya">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🍝</div><div class="place-main"><div class="place-name">스파게티 하우스 요코이</div><div class="place-desc">앙카케 스파게티 · 나고야식 걸쭉한 소스.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Spaghetti+House+Yokoi+Nagoya">Google Maps ↗</a></div></div></div>
+ </div>
+ <div class="list-group"><h3>☕ 나고야 · 카페와 간식</h3>
+  <div class="place"><div class="place-icon">🍞</div><div class="place-main"><div class="place-name">부초 커피 (BUCYO Coffee)</div><div class="place-desc">오구라 토스트 등 나고야식 모닝·카페 메뉴.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Bucyo+Coffee+Nagoya">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🍰</div><div class="place-main"><div class="place-name">하브스 (HARBS) 사카에</div><div class="place-desc">과일 밀크레이프·케이크.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=HARBS+Sakae+Nagoya">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🥪</div><div class="place-main"><div class="place-name">콘파루 (コンパル)</div><div class="place-desc">새우튀김 샌드위치·레트로 킷사텐.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Konparu+Nagoya">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🍡</div><div class="place-main"><div class="place-name">지역 간식</div><div class="place-desc">오니만주(고구마 찐과자), 우이로(쌀가루 떡), 텐무스(새우튀김 주먹밥).</div></div></div>
+ </div>
+</section>
+
+<section id="places" class="section">
+ <div class="section-head"><h2>가볼 곳</h2><small>관광 · 쇼핑 · 사진 명소</small></div>
+ <div class="list-group"><h3>🏘 다카야마</h3>
+  <div class="place"><div class="place-icon">🏘</div><div class="place-main"><div class="place-name">산마치스지 옛 거리</div><div class="place-desc">전통 목조 상점가, 사케 양조장, 기념품. 12일 오후 추천.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Sanmachi+Suji+Takayama">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🌅</div><div class="place-main"><div class="place-name">미야가와 아침시장</div><div class="place-desc">강변 아침시장. 14일 08:00~10:00 방문 계획. 겨울철 점포별 영업 확인.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Miyagawa+Morning+Market+Takayama">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🏯</div><div class="place-main"><div class="place-name">다카야마 진야</div><div class="place-desc">에도시대 관청 건물. 아침시장과 연계 가능.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Takayama+Jinya">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🛍</div><div class="place-main"><div class="place-name">혼마치 상점가</div><div class="place-desc">지역 상점·소품·먹거리. 산마치스지와 함께 구경.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Honmachi+Shopping+Street+Takayama">Google Maps ↗</a></div></div></div>
+ </div>
+ <div class="list-group"><h3>🏡 시라카와고</h3>
+  <div class="place"><div class="place-icon">📸</div><div class="place-main"><div class="place-name">오기마치성터 전망대</div><div class="place-desc">마을 전경 대표 촬영지. 도착 후 우선 방문. 겨울 도로·셔틀 운영 확인.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Shirakawago+Ogimachi+Castle+Observation+Deck">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🏠</div><div class="place-main"><div class="place-name">와다케</div><div class="place-desc">대표 갓쇼즈쿠리 가옥. 내부 관람 가능 여부 확인.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Wada+House+Shirakawago">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🌉</div><div class="place-main"><div class="place-name">데아이바시</div><div class="place-desc">마을 입구 쪽 현수교. 사진 촬영 명소.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Deai+Bashi+Shirakawago">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🏡</div><div class="place-main"><div class="place-name">갓쇼즈쿠리 마을 산책</div><div class="place-desc">전통 초가지붕 가옥과 마을 풍경. 사유지·거주 공간 출입 주의.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Shirakawago+Ogimachi+Village">Google Maps ↗</a></div></div></div>
+ </div>
+ <div class="list-group"><h3>🛍 나고야 · 쇼핑 및 SNS 명소</h3>
+  <div class="place"><div class="place-icon">🐹</div><div class="place-main"><div class="place-name">나고야 PARCO · 치이카와 관련 매장</div><div class="place-desc">치이카와 굿즈 우선 방문. 매장 위치·입장 예약·운영 여부는 여행 직전 공식 안내 확인.</div><div class="place-actions"><a target="_blank" href="https://nagoya.parco.jp/">공식 홈페이지 ↗</a><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Nagoya+PARCO">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🖊</div><div class="place-main"><div class="place-name">LOFT 사카에</div><div class="place-desc">문구·일본 감성 소품·라이프스타일 제품.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Loft+Sakae+Nagoya">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🏬</div><div class="place-main"><div class="place-name">나고야 미츠코시</div><div class="place-desc">일본 식기·공예품·화장품·백화점 쇼핑.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Nagoya+Sakae+Mitsukoshi">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🏬</div><div class="place-main"><div class="place-name">마츠자카야 나고야</div><div class="place-desc">패션·명품·화장품·식품관. 히츠마부시 식당과 연결 가능.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Matsuzakaya+Nagoya">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">📚</div><div class="place-main"><div class="place-name">마루젠 나고야 본점</div><div class="place-desc">디자인 서적·문구·다이어리 등.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Maruzen+Nagoya+Honten">Google Maps ↗</a></div></div></div>
+  <div class="place"><div class="place-icon">🌌</div><div class="place-main"><div class="place-name">오아시스 21 · 미라이 타워</div><div class="place-desc">사카에 야경과 사진 촬영. 야간 산책 후보.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Oasis+21+Nagoya">오아시스 21 ↗</a><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=MIRAI+TOWER+Nagoya">미라이 타워 ↗</a></div></div></div>
+ </div>
+</section>
+
+<section id="stay" class="section">
+ <div class="section-head"><h2>숙소 정보</h2><small>숙박 날짜 · 체크인/아웃</small></div>
+ <div class="card"><h3>🏨 HOTEL AMANEK Hida Takayama</h3><div class="tag">12/12~12/14 · 2박</div><div class="info-row"><span>체크인</span><b>12월 12일</b></div><div class="info-row"><span>체크아웃</span><b>12월 14일 11:00</b></div><div class="info-row"><span>여행 중 활용</span><b>다카야마역·옛 거리 접근</b></div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=HOTEL+AMANEK+Hida+Takayama">Google Maps ↗</a></div></div>
+ <div class="card"><h3>♨ MOZUMO - Adults Only</h3><div class="tag">12/14~12/15 · 1박</div><div class="info-row"><span>체크인</span><b>12월 14일 15:00 예정</b></div><div class="info-row"><span>체크아웃</span><b>12월 15일 07:00 계획</b></div><div class="info-row"><span>위치</span><b>히라우 온천마을</b></div><div class="info-row"><span>중요 확인</span><b>다음 날 버스 시간표</b></div><div class="callout">료칸 도착 즉시 12/15 히라우 → 다카야마 첫차 및 예약 필요 여부를 프런트에 문의한다. 송영 서비스가 있다면 사전 예약 여부도 확인.</div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=MOZUMO+Hirayu+Onsen">Google Maps ↗</a><a target="_blank" href="https://www.mozumo.com/">공식 홈페이지 확인 ↗</a></div></div>
+ <div class="card"><h3>🏨 Vessel Inn Sakae Ekimae</h3><div class="tag">12/15~12/16 · 1박</div><div class="info-row"><span>체크인</span><b>12월 15일</b></div><div class="info-row"><span>체크아웃</span><b>12월 16일 06:45 출발</b></div><div class="info-row"><span>위치</span><b>나고야 사카에</b></div><div class="info-row"><span>활용</span><b>PARCO·백화점·야경</b></div><div class="place-actions"><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=Vessel+Inn+Sakae+Ekimae">Google Maps ↗</a></div></div>
+</section>
+
+<section id="transport" class="section">
+ <div class="section-head"><h2>이동편 정보</h2><small>예약 상태 및 연결 정보</small></div>
+ <div class="card"><h3>✈ 항공편</h3><div class="info-row"><span>12/12 인천 T2 → 주부 T1</span><b>08:00 → 09:55</b></div><div class="status done">✓ 예약 완료</div><div class="info-row"><span>12/16 주부 T1 → 인천 T2</span><b>10:40 → 12:45</b></div><div class="status done">✓ 예약 완료</div></div>
+ <div class="card"><h3>🚄 열차</h3><div class="info-row"><span>12/12 나고야 → 다카야마</span><b>12:48 → 15:12</b></div><div class="status done">✓ 예약 완료</div><div class="info-row"><span>12/15 다카야마 → 나고야</span><b>09:36 → 12:04</b></div><div class="status done">✓ 예약 완료</div><div class="callout">열차명·좌석·승강장 번호는 예약 내역에서 확인. 본 페이지에는 제공받은 출발·도착 시각만 기록.</div></div>
+ <div class="card"><h3>🚆 주부공항 → 나고야</h3><div class="info-row"><span>12/12 μ-SKY</span><b>11:00 → 11:40 예정</b></div><div class="status onsite">현장 구매 예정</div><p class="muted">승차권과 μ-ticket(특별차량권) 구매 조건을 확인. 입국 절차가 늦어지면 해당 편을 놓칠 수 있으므로 다음 열차 대안도 확인.</p><a class="linkbtn" target="_blank" href="https://www.meitetsu.co.jp/eng/">메이테츠 공식 ↗</a></div>
+ <div class="card"><h3>🚌 다카야마 ↔ 시라카와고</h3><div class="info-row"><span>승차권</span><b>노히 버스센터 왕복권 보유</b></div><div class="info-row"><span>좌석</span><b>비지정석</b></div><div class="info-row"><span>가는 편 희망</span><b>08:50 → 09:40</b></div><div class="info-row"><span>오는 편 희망</span><b>13:15 → 14:05</b></div><div class="status wait">! 4번 승강장 조기 대기</div><div class="callout">이 티켓이 특정 시간대에만 유효한지, 만석이면 다음 편 이용이 가능한지 현장에 확인. 승차권 보유와 좌석 확보는 동일하지 않을 수 있다.</div><a class="linkbtn" target="_blank" href="https://www.nouhibus.co.jp/english/">노히 버스 공식 ↗</a></div>
+ <div class="card"><h3>🚌 다카야마 ↔ 히라우 온천</h3><div class="info-row"><span>12/14 가는 편</span><b>13:40 → 14:35 예정</b></div><div class="info-row"><span>12/15 오는 편</span><b>07:30 → 08:30 후보</b></div><div class="status onsite">예약 여부 미확인 · 현장 구매 확인</div><div class="callout">12/15 버스는 09:36 열차 연결이므로 전날 모즈모 도착 즉시 시간표를 확인하고, 가장 여유 있는 편을 선택한다.</div><a class="linkbtn" target="_blank" href="https://www.nouhibus.co.jp/english/">노히 버스 공식 ↗</a></div>
+ <div class="card"><h3>🚇 12/16 사카에 → 주부공항</h3><div class="info-row"><span>호텔 출발</span><b>06:45</b></div><div class="info-row"><span>공항 도착 목표</span><b>08:00</b></div><div class="info-row"><span>이동 계획</span><b>사카에 → 가나야마 → 공항</b></div><div class="status onsite">전날 첫차·환승 시각 확인</div><p class="muted">실제 첫차와 환승 대기시간은 날짜별 시간표로 확인해야 한다. 시간표 확인 전 특정 열차편은 확정하지 않는다.</p><a class="linkbtn" target="_blank" href="https://www.meitetsu.co.jp/eng/">메이테츠 공식 ↗</a></div>
+</section>
+
+<section id="tips" class="section">
+ <div class="section-head"><h2>여행 Tip</h2><small>현지에서 바로 확인할 정보</small></div>
+ <div class="card"><h3>🧤 12월 중부 일본 겨울 준비</h3><ul class="muted"><li>다카야마·시라카와고·히라우는 나고야보다 훨씬 춥고 눈·빙판 가능성이 있다.</li><li>방수 가능한 신발, 미끄럼 방지 밑창, 장갑·목도리·핫팩 준비.</li><li>눈길에서는 전망대·강변 이동 시간을 넉넉히 잡는다.</li><li>기상 악화 시 버스 지연·운휴 가능성을 확인한다.</li></ul></div>
+ <div class="card"><h3>🚌 시라카와고 버스 이용</h3><ul class="muted"><li>비지정석 왕복권을 가지고 있어도 원하는 편 탑승이 보장되는지 별도 확인.</li><li>가는 편·오는 편 모두 승강장에 미리 도착해 줄을 선다.</li><li>전망대 셔틀 운행 여부, 도보 길의 적설·결빙 상태를 현장에서 확인.</li><li>점심 식당은 11시대 방문을 우선하고, 버스 복귀 시각을 절대 넘기지 않는다.</li></ul></div>
+ <div class="card"><h3>🍽 식당 이용</h3><ul class="muted"><li>인기 히다규·히츠마부시 식당은 주말·점심 대기가 생길 수 있다.</li><li>시라카와고 식당은 재료 소진 및 점심 조기 마감 가능성.</li><li>일본 소규모 식당은 현금만 받거나 현금 선호일 수 있으므로 현금을 준비.</li><li>구글맵의 당일 영업시간·임시휴무 공지를 확인.</li></ul></div>
+ <div class="card"><h3>🛍 치이카와 쇼핑</h3><ul class="muted"><li>나고야 PARCO 내 치이카와 관련 매장의 실제 입점·층수·영업 여부를 출발 전 공식 안내로 재확인.</li><li>기간 한정 매장·인기 상품은 입장 예약 또는 구매 제한이 적용될 수 있다.</li><li>쇼핑 시간이 제한적이므로 PARCO를 먼저 방문하고 백화점은 선택 방문.</li></ul><a class="linkbtn" target="_blank" href="https://nagoya.parco.jp/">나고야 PARCO 공식 ↗</a></div>
+ <div class="card"><h3>💴 결제·통신</h3><ul class="muted"><li>교통·소규모 상점 대비 현금과 교통계 IC카드를 함께 준비.</li><li>해외 결제 카드의 일본 오프라인 결제 가능 여부 확인.</li><li>eSIM·로밍 활성화 및 지도 오프라인 저장 권장.</li><li>여권은 면세 쇼핑 시 필요하므로 안전하게 휴대.</li></ul></div>
+ <div class="card"><h3>📌 출발 전 최종 체크</h3>
+  <details open><summary>반드시 확정할 항목 5개</summary><p>① 시라카와고 왕복권의 비지정석 탑승 규정 및 만석 시 대안<br>② 12/14 다카야마→히라우 버스 실제 출발편과 구매 방법<br>③ 모즈모에서 확인할 12/15 히라우→다카야마 버스 시간표<br>④ 12/16 사카에 첫차와 공항 연결편<br>⑤ 치이카와 매장 운영 및 입장 예약 정책</p></details>
+ </div>
+ <div class="footer">NAGOYA · HIDA TAKAYAMA · SHIRAKAWAGO<br>개인 여행 계획표 · 시간표 및 영업정보는 출발 전 재확인</div>
+</section>
+</main>
+<nav class="nav" aria-label="하단 메뉴">
+ <button class="active" data-section="schedule"><span class="ico">🗓</span>일정</button>
+ <button data-section="food"><span class="ico">🍜</span>맛집</button>
+ <button data-section="places"><span class="ico">📍</span>가볼 곳</button>
+ <button data-section="stay"><span class="ico">🏨</span>숙소</button>
+ <button data-section="transport"><span class="ico">🚆</span>이동편</button>
+ <button data-section="tips"><span class="ico">💡</span>여행 Tip</button>
+</nav>
+</div>
+<script>
+const sections=[...document.querySelectorAll('.section')];
+const navButtons=[...document.querySelectorAll('.nav button')];
+navButtons.forEach(btn=>btn.addEventListener('click',()=>{
+ const id=btn.dataset.section;
+ sections.forEach(s=>s.classList.toggle('active',s.id===id));
+ navButtons.forEach(b=>b.classList.toggle('active',b===btn));
+ window.scrollTo({top:0,behavior:'smooth'});
+}));
+const dayButtons=[...document.querySelectorAll('.day-tab')];
+dayButtons.forEach(btn=>btn.addEventListener('click',()=>{
+ const id=btn.dataset.day;
+ document.querySelectorAll('.day-panel').forEach(p=>p.classList.toggle('active',p.id===id));
+ dayButtons.forEach(b=>b.classList.toggle('active',b===btn));
+}));
+</script>
+</body>
+</html>
